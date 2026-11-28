@@ -1,0 +1,16 @@
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /workspace
+COPY backend backend
+COPY docs docs
+COPY README.md README.md
+COPY lib/api-spec/openapi.yaml lib/api-spec/openapi.yaml
+RUN mvn -B -f backend/pom.xml -DskipTests package
+
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S pmh && adduser -S -G pmh pmh
+USER pmh
+WORKDIR /app
+COPY --from=build --chown=pmh:pmh /workspace/backend/target/pmh-platform.jar app.jar
+ENV PORT=8080
+EXPOSE 8080
+ENTRYPOINT ["java","-jar","app.jar"]

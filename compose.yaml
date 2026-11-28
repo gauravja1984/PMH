@@ -1,0 +1,58 @@
+name: pmh-development
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pmh
+      POSTGRES_USER: pmh
+      POSTGRES_PASSWORD: ${PMH_DB_PASSWORD:?Set PMH_DB_PASSWORD securely for local development}
+    volumes:
+      - pmh_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pmh -d pmh"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    image: flyway/flyway:11.7.2-alpine
+    environment:
+      FLYWAY_URL: jdbc:postgresql://db:5432/pmh
+      FLYWAY_USER: pmh
+      FLYWAY_PASSWORD: ${PMH_DB_PASSWORD:?Set PMH_DB_PASSWORD}
+      FLYWAY_SCHEMAS: pmh
+      FLYWAY_DEFAULT_SCHEMA: pmh
+      FLYWAY_CLEAN_DISABLED: "true"
+      FLYWAY_BASELINE_ON_MIGRATE: "false"
+    volumes:
+      - ./backend/src/main/resources/db/migration:/flyway/sql:ro
+    command: migrate
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.api
+    environment:
+      PMH_JDBC_URL: jdbc:postgresql://db:5432/pmh?currentSchema=pmh
+      PMH_DB_USERNAME: pmh
+      PMH_DB_PASSWORD: ${PMH_DB_PASSWORD:?Set PMH_DB_PASSWORD}
+      PORT: "8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  web:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.web
+    ports:
+      - "8088:8080"
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/actuator/health/readiness"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+volumes:
+  pmh_pgdata:
