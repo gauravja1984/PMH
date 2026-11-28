@@ -19,12 +19,17 @@ docker compose version
 compose config --quiet
 # Refuse reuse of an existing project's data, including stopped containers/volumes.
 for project in "$COMPOSE_PROJECT_NAME" "$restore_project"; do
-  test -z "$(docker ps -aq --filter "label=com.docker.compose.project=$project")"
-  test -z "$(docker volume ls -q --filter "label=com.docker.compose.project=$project")"
-  test -z "$(docker network ls -q --filter "label=com.docker.compose.project=$project")"
+  resources=$(docker ps -aq --filter "label=com.docker.compose.project=$project")
+  test -z "$resources"
+  resources=$(docker volume ls -q --filter "label=com.docker.compose.project=$project")
+  test -z "$resources"
+  resources=$(docker network ls -q --filter "label=com.docker.compose.project=$project")
+  test -z "$resources"
   # Also reject name collisions with resources that have no Compose labels.
-  if docker volume inspect "${project}_pmh_pgdata" >/dev/null 2>&1 ||
-    docker network inspect "${project}_default" >/dev/null 2>&1; then
+  volume_names=$(docker volume ls --format '{{.Name}}')
+  network_names=$(docker network ls --format '{{.Name}}')
+  if grep -Fxq "${project}_pmh_pgdata" <<< "$volume_names" ||
+    grep -Fxq "${project}_default" <<< "$network_names"; then
     echo "Refusing existing named storage/network for $project" >&2
     exit 1
   fi

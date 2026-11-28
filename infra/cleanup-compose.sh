@@ -24,7 +24,12 @@ for role in restore source; do
   for spec in "volume:${project}_pmh_pgdata" "network:${project}_default"; do
     kind=${spec%%:*}
     name=${spec#*:}
-    if docker "$kind" inspect "$name" >/dev/null 2>&1; then
+    if ! names=$(docker "$kind" ls --format '{{.Name}}'); then
+      echo "Refusing cleanup: cannot establish $kind ownership" >&2
+      owned=false
+      continue
+    fi
+    if grep -Fxq "$name" <<< "$names"; then
       if [ "$(docker "$kind" inspect --format '{{index .Labels "com.docker.compose.project"}}' "$name")" != "$project" ]; then
         echo "Refusing cleanup: unowned $kind $name" >&2
         owned=false
@@ -38,9 +43,9 @@ for role in restore source; do
   docker compose -f compose.yaml -p "$project" ps --all > "$evidence/$role-services.txt" 2>&1 || true
   docker compose -f compose.yaml -p "$project" logs --no-color > "$evidence/$role-containers.log" 2>&1 || true
   if docker compose -f compose.yaml -p "$project" down --volumes --remove-orphans > "$evidence/$role-cleanup.log" 2>&1 &&
-    test -z "$(docker ps -aq --filter "label=com.docker.compose.project=$project")" &&
-    test -z "$(docker volume ls -q --filter "label=com.docker.compose.project=$project")" &&
-    test -z "$(docker network ls -q --filter "label=com.docker.compose.project=$project")"; then
+    containers=$(docker ps -aq --filter "label=com.docker.compose.project=$project") && test -z "$containers" &&
+    volumes=$(docker volume ls -q --filter "label=com.docker.compose.project=$project") && test -z "$volumes" &&
+    networks=$(docker network ls -q --filter "label=com.docker.compose.project=$project") && test -z "$networks"; then
     echo "PASS: $role owned containers, network and volume removed" | tee -a "$evidence/$role-cleanup.log"
     rm "$marker"
   else

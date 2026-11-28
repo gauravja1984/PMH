@@ -23,6 +23,10 @@ elif len(a) > 1 and a[1] == "inspect":
     if name not in s.get("named", {}): sys.exit(1)
     if "--format" in a: print(s["named"][name])
 elif (a[:1] == ["ps"] or (len(a) > 1 and a[1] == "ls")):
+    if s.get("fail_list"): sys.exit(7)
+    if "--format" in a:
+        for name in s.get("named", {}):
+            if name.endswith("_pmh_pgdata" if a[0] == "volume" else "_default"): print(name)
     project = a[-1].split("=")[-1]
     if project == s.get("existing"): print("existing-resource")
 """
@@ -86,6 +90,14 @@ class ComposeSafety(unittest.TestCase):
     def test_cleanup_without_markers_never_deletes(self):
         self.assertEqual(self.run_script("cleanup-compose.sh").returncode, 0)
         self.assertEqual(self.calls(), [])
+
+    def test_docker_query_errors_never_authorize_deletion(self):
+        state = {"fail_list": True}
+        self.assertNotEqual(self.run_script("verify-compose.sh", state).returncode, 0)
+        self.assertEqual(self.down_projects(), [])
+        self.markers()
+        self.assertNotEqual(self.run_script("cleanup-compose.sh", state).returncode, 0)
+        self.assertEqual(self.down_projects(), [])
 
     def test_marker_mismatch_never_deletes_that_stack(self):
         self.markers()
