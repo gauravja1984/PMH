@@ -1,0 +1,94 @@
+<div class="page wide">
+  <p class="eyebrow">02 · Documentation</p>
+  <h1 class="page-title">Project documents</h1>
+  <p class="lede">Read live from <code>GET /api/v1/platform/documentation/&#123;name&#125;</code>. Nothing on this page is cached or bundled; if the API cannot serve a document, you will see the error.</p>
+
+  <div class="layout">
+    <aside class="index panel" aria-label="Document index">
+      <label class="search">
+        <span class="sr-only">Filter documents</span>
+        <input type="search" [formControl]="filter" placeholder="Filter documents" />
+      </label>
+      <label class="mobile-select">
+        <span class="sr-only">Choose document</span>
+        <select [value]="selected() ?? ''" (change)="selectFromMenu($any($event.target).value)">
+          <option value="">Choose a document</option>
+          @for (d of all; track d.name) { <option [value]="d.name">{{ d.title }}</option> }
+        </select>
+      </label>
+      <nav class="list">
+        @for (g of groups; track g) {
+          @if (inGroup(g).length) {
+            <p class="grp">{{ g }}</p>
+            @for (d of inGroup(g); track d.name) {
+              <a [routerLink]="['/documentation', d.name]" [class.active]="d.name === selected()" [attr.aria-current]="d.name === selected() ? 'page' : null">
+                {{ d.title }}<code>{{ d.name }}.md</code>
+              </a>
+            }
+          }
+        }
+        @if (!visible().length) { <p class="none">No document matches "{{ filter.value }}".</p> }
+      </nav>
+    </aside>
+
+    <section class="viewer panel" aria-live="polite">
+      @if (unknown()) {
+        <div class="empty">
+          <p class="eyebrow">Unknown document</p>
+          <h2><code>{{ name() }}</code> is not in the catalogue</h2>
+          <p>Only the 19 published project documents can be requested.</p>
+          <a class="btn" routerLink="/documentation">Back to index</a>
+        </div>
+      } @else if (!selected()) {
+        <div class="empty">
+          <p class="eyebrow">No document selected</p>
+          <h2>Choose a document from the index</h2>
+          <p>Start with the development status for an honest picture of Phase 0.</p>
+          <div class="row">
+            <a class="btn primary" routerLink="/documentation/DEVELOPMENT_STATUS">Development status</a>
+            <a class="btn" routerLink="/documentation/README">Readme</a>
+            <a class="btn" routerLink="/documentation/KNOWN_ISSUES">Known issues</a>
+          </div>
+        </div>
+      } @else {
+        <header class="vh">
+          <div>
+            <strong>{{ entry()?.title }}</strong>
+            <code>{{ selected() }}.md</code>
+            @if (doc().state === 'ok') { <span class="meta">{{ lineCount() }} lines</span> }
+          </div>
+          <button class="btn" type="button" (click)="load(selected()!)" [disabled]="doc().state === 'loading'">Reload</button>
+        </header>
+        @switch (doc().state) {
+          @case ('loading') {
+            <div class="body" aria-busy="true">
+              <span class="skel" style="width:40%;height:22px;margin-bottom:18px"></span>
+              @for (w of [92, 88, 95, 60, 0, 85, 90, 70]; track $index) { <span class="skel" [style.width.%]="w" style="margin:9px 0"></span> }
+            </div>
+          }
+          @case ('error') {
+            <div class="body">
+              <div class="error-box" role="alert">
+                <span><strong>Could not load {{ selected() }}.</strong> {{ errorText() }}</span>
+                <button class="btn" type="button" (click)="load(selected()!)">Retry</button>
+              </div>
+            </div>
+          }
+          @case ('ok') {
+            <div class="doc-grid">
+              <article class="body md" [innerHTML]="rendered()?.html"></article>
+              @if ((rendered()?.headings?.length ?? 0) > 2) {
+                <nav class="toc" aria-label="On this page">
+                  <p class="grp">On this page</p>
+                  @for (h of rendered()!.headings; track $index) {
+                    @if (h.level <= 3) { <a [href]="'#' + h.id" (click)="$event.preventDefault(); jump(h.id)" [class.sub]="h.level === 3">{{ h.text }}</a> }
+                  }
+                </nav>
+              }
+            </div>
+          }
+        }
+      }
+    </section>
+  </div>
+</div>

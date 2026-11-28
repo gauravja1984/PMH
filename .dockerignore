@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+**/target
+**/dist
+**/.angular
+.git
+.local
+.agents
+.env
+.env.*
+attached_assets
+generated-artifacts

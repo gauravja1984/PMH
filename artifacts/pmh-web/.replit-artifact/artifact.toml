@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "PMH · Portfolio Monitoring Hub"
+description = "Angular enterprise shell and verified platform foundation for the Portfolio Monitoring Hub. Phase 0 only; no lending business modules."
+version = "1.0.0"
+id = "artifacts/pmh-web"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23524
+
+[services.development]
+run = "pnpm --filter @workspace/pmh-web run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/pmh-web", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/pmh-web/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23524"
+BASE_PATH = "/"

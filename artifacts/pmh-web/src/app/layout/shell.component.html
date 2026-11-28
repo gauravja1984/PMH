@@ -1,0 +1,46 @@
+<a class="skip" href="#main">Skip to content</a>
+<div class="frame" [class.nav-open]="navOpen()">
+  <aside class="rail" id="primary-nav" aria-label="Primary">
+    <a routerLink="/" class="brand" aria-label="PMH foundation overview">
+      <span class="mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="brand-text">
+        <strong>PMH</strong>
+        <small>Portfolio Monitoring Hub</small>
+      </span>
+    </a>
+    <p class="rail-label">Foundation workspace</p>
+    <nav>
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }" #rla="routerLinkActive" [attr.aria-current]="rla.isActive ? 'page' : null">
+          <span class="code">{{ item.code }}</span>{{ item.label }}
+        </a>
+      }
+    </nav>
+    <div class="rail-foot">
+      <p class="rail-label">Business modules</p>
+      <p class="locked">Not started. No covenant, document or rule screens exist in Phase 0.</p>
+      <p class="seg">Mid-Market · EMM</p>
+    </div>
+  </aside>
+  <button class="scrim" type="button" aria-label="Close navigation" (click)="navOpen.set(false)"></button>
+
+  <div class="main-col">
+    <header class="bar">
+      <button class="menu" type="button" (click)="navOpen.set(!navOpen())" [attr.aria-expanded]="navOpen()" aria-controls="primary-nav">
+        <span class="sr-only">Toggle navigation</span><span class="burger" aria-hidden="true"></span>
+      </button>
+      <ul class="flags" aria-label="Environment status">
+        <li class="chip info">Phase 0</li>
+        <li class="chip warn">Development only</li>
+        <li class="chip neutral">Business modules not started</li>
+        <li class="chip warn" matTooltip="Container build and run have not been verified yet">Docker verification pending</li>
+      </ul>
+      <button type="button" class="api chip {{ apiLabel().cls }}" (click)="store.refresh()" matTooltip="Re-check GET /api/v1/platform/status">
+        {{ apiLabel().text }}
+      </button>
+    </header>
+    <main id="main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>

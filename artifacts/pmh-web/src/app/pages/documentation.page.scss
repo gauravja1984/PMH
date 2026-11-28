@@ -1,0 +1,49 @@
+.wide { max-width: 1440px; }
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
+.index { position: sticky; top: 70px; max-height: calc(100dvh - 90px); display: flex; flex-direction: column; }
+.search { padding: 10px; border-bottom: 1px solid var(--pmh-rule); }
+.search input, .mobile-select select { width: 100%; height: 32px; border: 1px solid var(--pmh-rule-strong); border-radius: 4px; padding: 0 10px; background: var(--pmh-paper); font: 13px var(--pmh-sans); color: var(--pmh-ink); }
+.mobile-select { display: none; padding: 0 10px 10px; }
+.list { overflow-y: auto; padding: 4px 6px 10px; }
+.grp { font: 500 10px var(--pmh-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--pmh-brass); margin: 12px 8px 4px; }
+.list a { display: flex; flex-direction: column; padding: 6px 8px; border-radius: 3px; text-decoration: none; color: var(--pmh-ink); font-size: 13px; border-left: 2px solid transparent; }
+.list a code { font-size: 10.5px; color: var(--pmh-ink-3); }
+.list a:hover { background: var(--pmh-sunken); }
+.list a.active { background: var(--pmh-vault-tint); border-left-color: var(--pmh-vault); }
+.none { padding: 8px; color: var(--pmh-ink-3); font-size: 13px; }
+.viewer { min-height: 60vh; }
+.vh { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--pmh-rule); }
+.vh div { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.vh code, .meta { font-size: 11.5px; color: var(--pmh-ink-3); font-family: var(--pmh-mono); }
+.body { padding: 20px clamp(16px, 3vw, 36px) 40px; min-width: 0; }
+.empty { padding: 48px clamp(16px, 4vw, 48px); max-width: 560px; }
+.empty h2 { font: 600 22px var(--pmh-serif); margin: 0 0 8px; }
+.empty p { color: var(--pmh-ink-2); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.doc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 210px; }
+.toc { position: sticky; top: 70px; align-self: start; padding: 16px 12px; border-left: 1px solid var(--pmh-rule); max-height: calc(100dvh - 90px); overflow-y: auto; }
+.toc a { display: block; font-size: 12px; color: var(--pmh-ink-2); text-decoration: none; padding: 3px 0; }
+.toc a.sub { padding-left: 10px; color: var(--pmh-ink-3); }
+.toc a:hover { color: var(--pmh-vault-2); }
+.md { font-size: 14.5px; line-height: 1.65; max-width: 82ch; }
+.md ::ng-deep :where(h1, h2, h3, h4) { font-family: var(--pmh-serif); line-height: 1.25; scroll-margin-top: 70px; }
+.md ::ng-deep :where(h1) { font-size: 28px; margin: 0 0 16px; }
+.md ::ng-deep :where(h2) { font-size: 20px; margin: 32px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--pmh-rule); }
+.md ::ng-deep :where(h3) { font-size: 16px; margin: 24px 0 8px; }
+.md ::ng-deep :where(code) { background: var(--pmh-sunken); padding: 1px 4px; border-radius: 3px; }
+.md ::ng-deep :where(pre) { background: var(--pmh-ink); color: #e3ece9; padding: 14px; border-radius: 4px; overflow-x: auto; font-size: 12.5px; line-height: 1.5; }
+.md ::ng-deep :where(pre code) { background: none; padding: 0; }
+.md ::ng-deep :where(blockquote) { margin: 14px 0; padding: 8px 14px; border-left: 3px solid var(--pmh-brass); background: var(--pmh-brass-tint); }
+.md ::ng-deep :where(.md-table) { overflow-x: auto; margin: 14px 0; }
+.md ::ng-deep :where(table) { border-collapse: collapse; font-size: 13px; width: 100%; }
+.md ::ng-deep :where(th, td) { border: 1px solid var(--pmh-rule); padding: 6px 10px; text-align: left; vertical-align: top; }
+.md ::ng-deep :where(th) { background: var(--pmh-sunken); }
+.md ::ng-deep :where(.md-task) { display: inline-block; width: 11px; height: 11px; border: 1px solid var(--pmh-ink-3); margin-right: 8px; vertical-align: -1px; }
+.md ::ng-deep :where(.md-task.done) { background: var(--pmh-ok); border-color: var(--pmh-ok); }
+@media (max-width: 1100px) { .doc-grid { grid-template-columns: 1fr; } .toc { display: none; } }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .index { position: static; max-height: none; }
+  .list { display: none; }
+  .mobile-select { display: block; }
+}

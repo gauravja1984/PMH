@@ -1,0 +1,111 @@
+@use '@angular/material' as mat;
+
+:root {
+  /* Vault: deep ink-teal ledger palette with a single brass accent */
+  --pmh-paper: #f3f1ea;
+  --pmh-surface: #fbfaf6;
+  --pmh-sunken: #ebe8de;
+  --pmh-ink: #14232b;
+  --pmh-ink-2: #3d4c53;
+  --pmh-ink-3: #6b767a;
+  --pmh-rule: #d9d4c6;
+  --pmh-rule-strong: #b9b2a0;
+  --pmh-vault: #0e3a47;
+  --pmh-vault-2: #165466;
+  --pmh-vault-tint: #dbe7e8;
+  --pmh-brass: #a67a2c;
+  --pmh-brass-tint: #f1e5cc;
+  --pmh-ok: #2f6b4f;
+  --pmh-ok-tint: #dcebe0;
+  --pmh-warn: #8a5a12;
+  --pmh-warn-tint: #f5e6c8;
+  --pmh-bad: #9b2f25;
+  --pmh-bad-tint: #f4dcd6;
+  --pmh-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --pmh-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --pmh-serif: 'IBM Plex Serif', Georgia, serif;
+  --pmh-radius: 4px;
+  --pmh-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (primary: mat.$cyan-palette, tertiary: mat.$orange-palette, theme-type: light),
+    typography: (plain-family: 'IBM Plex Sans', brand-family: 'IBM Plex Serif'),
+    density: -2,
+  ));
+  @include mat.form-field-overrides((
+    filled-container-color: var(--pmh-surface),
+    outlined-outline-color: var(--pmh-rule-strong),
+    outlined-focus-outline-color: var(--pmh-vault),
+  ));
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100dvh; }
+body {
+  background: var(--pmh-paper);
+  color: var(--pmh-ink);
+  font: 400 14px/1.5 var(--pmh-sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--pmh-vault-2); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--pmh-brass); outline-offset: 2px; }
+code, kbd, .mono { font-family: var(--pmh-mono); font-size: 0.92em; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Page scaffolding */
+.page { padding: 28px clamp(16px, 3vw, 40px) 64px; max-width: 1280px; animation: pmh-rise 0.35s var(--pmh-ease) both; }
+.eyebrow { font: 500 11px/1 var(--pmh-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--pmh-brass); margin: 0 0 10px; }
+.page-title { font: 600 clamp(24px, 3vw, 34px)/1.15 var(--pmh-serif); margin: 0 0 8px; letter-spacing: -0.01em; }
+.lede { color: var(--pmh-ink-2); max-width: 72ch; margin: 0 0 24px; font-size: 15px; }
+.section-title { font: 600 12px/1 var(--pmh-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--pmh-ink-2); margin: 32px 0 12px; display: flex; align-items: center; gap: 10px; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--pmh-rule); }
+
+.panel { background: var(--pmh-surface); border: 1px solid var(--pmh-rule); border-radius: var(--pmh-radius); }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--pmh-rule); font-weight: 600; font-size: 13px; }
+.panel-body { padding: 14px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* Key-value ledger rows */
+.kv { display: grid; grid-template-columns: minmax(130px, 38%) 1fr; margin: 0; }
+.kv dt, .kv dd { padding: 8px 14px; border-bottom: 1px dashed var(--pmh-rule); margin: 0; }
+.kv dt { color: var(--pmh-ink-3); font-size: 12.5px; }
+.kv dd { font-family: var(--pmh-mono); font-size: 12.5px; word-break: break-word; }
+.kv > :nth-last-child(-n+2) { border-bottom: 0; }
+
+/* Status chips */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 3px; font: 500 11px/18px var(--pmh-mono); letter-spacing: 0.04em; text-transform: uppercase; border: 1px solid transparent; white-space: nowrap; }
+.chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip.ok { background: var(--pmh-ok-tint); color: var(--pmh-ok); }
+.chip.warn { background: var(--pmh-warn-tint); color: var(--pmh-warn); }
+.chip.bad { background: var(--pmh-bad-tint); color: var(--pmh-bad); }
+.chip.neutral { background: var(--pmh-sunken); color: var(--pmh-ink-2); }
+.chip.info { background: var(--pmh-vault-tint); color: var(--pmh-vault); }
+
+/* Buttons (plain, for non-material uses) */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--pmh-radius); border: 1px solid var(--pmh-rule-strong); background: var(--pmh-surface); color: var(--pmh-ink); font: 500 13px var(--pmh-sans); cursor: pointer; text-decoration: none; transition: background 0.15s, border-color 0.15s, transform 0.1s; }
+.btn:hover { background: var(--pmh-sunken); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--pmh-vault); border-color: var(--pmh-vault); color: var(--pmh-paper); }
+.btn.primary:hover { background: var(--pmh-vault-2); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Skeleton */
+.skel { display: block; height: 12px; border-radius: 2px; background: linear-gradient(90deg, var(--pmh-sunken) 0%, var(--pmh-rule) 50%, var(--pmh-sunken) 100%); background-size: 200% 100%; animation: pmh-shimmer 1.2s linear infinite; }
+
+.error-box { border: 1px solid var(--pmh-bad); background: var(--pmh-bad-tint); color: var(--pmh-bad); padding: 12px 14px; border-radius: var(--pmh-radius); display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data th { text-align: left; font: 500 11px var(--pmh-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--pmh-ink-3); padding: 8px 12px; border-bottom: 1px solid var(--pmh-rule-strong); background: var(--pmh-sunken); }
+table.data td { padding: 9px 12px; border-bottom: 1px solid var(--pmh-rule); vertical-align: top; }
+table.data tr:last-child td { border-bottom: 0; }
+.table-wrap { overflow-x: auto; }
+
+@keyframes pmh-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pmh-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

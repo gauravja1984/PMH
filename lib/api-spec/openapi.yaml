@@ -1,0 +1,178 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: PMH Phase 0 foundation contract. Business APIs are not implemented.
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /v1/platform/status:
+    get:
+      operationId: getPlatformStatus
+      summary: Read live foundation health
+      responses:
+        "200":
+          description: Live platform status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStatus"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+  /v1/platform/context:
+    get:
+      operationId: getUserContext
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Validated principal context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserContext"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/platform/documentation/{name}:
+    get:
+      operationId: getDocumentation
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^[A-Z_]+$"
+      responses:
+        "200":
+          description: Published repository documentation
+          content:
+            text/plain:
+              schema:
+                type: string
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/platform/diagnostics:
+    post:
+      operationId: validateDiagnostics
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiagnosticInput"
+      responses:
+        "200":
+          description: Validated foundation request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiagnosticInput"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    BadRequest:
+      description: Invalid JSON or request validation failure
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: Requires PLATFORM_ADMIN
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: Documentation name not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unavailable:
+      description: Platform dependency unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, detail, instance, correlationId]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        correlationId: { type: string }
+    DiagnosticInput:
+      type: object
+      required: [label]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 80, pattern: '\S' }
+    UserContext:
+      type: object
+      required: [subject, roles, authenticationMode]
+      properties:
+        subject: { type: string }
+        roles:
+          type: array
+          items: { type: string }
+        authenticationMode: { type: string }
+    PlatformStatus:
+      type: object
+      required: [application, phase, checkedAt, database, migrations, backend, securityMode, businessModulesEnabled]
+      properties:
+        application: { type: string }
+        phase: { type: string }
+        checkedAt: { type: string, format: date-time }
+        database: { type: string }
+        migrations: { type: integer }
+        backend: { type: string }
+        securityMode: { type: string }
+        businessModulesEnabled: { type: boolean }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

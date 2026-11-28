@@ -1,0 +1,11 @@
+FROM node:24-alpine AS build
+WORKDIR /workspace
+RUN corepack enable
+COPY . .
+RUN pnpm install --frozen-lockfile
+RUN pnpm --filter @workspace/pmh-web run build
+
+FROM nginxinc/nginx-unprivileged:1.28-alpine
+COPY infra/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /workspace/artifacts/pmh-web/dist/public /usr/share/nginx/html
+EXPOSE 8080
