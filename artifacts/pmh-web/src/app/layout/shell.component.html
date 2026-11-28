@@ -33,7 +33,7 @@
         <li class="chip info">Phase 0</li>
         <li class="chip warn">Development only</li>
         <li class="chip neutral">Business modules not started</li>
-        <li class="chip warn" matTooltip="Container build and run have not been verified yet">Docker verification pending</li>
+        <li class="chip info" matTooltip="External GitHub Actions run passed on 2026-11-28; see Development status for the tested revision">Docker verified externally</li>
       </ul>
       <button type="button" class="api chip {{ apiLabel().cls }}" (click)="store.refresh()" matTooltip="Re-check GET /api/v1/platform/status">
         {{ apiLabel().text }}

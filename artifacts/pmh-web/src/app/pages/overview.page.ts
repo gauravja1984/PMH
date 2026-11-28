@@ -40,7 +40,7 @@ import { toneFor } from '../shared/tone';
         <p class="scope">
           <b>Environment</b> &nbsp;Development only<br>
           <b>Business modules</b> &nbsp;Not started<br>
-          <b>Docker verification</b> &nbsp;Pending<br>
+          <b>Docker verification</b> &nbsp;Passed externally, 2026-11-28<br>
           <b>Identity</b> &nbsp;Fail-closed, no session in this UI
         </p>
       </section>
@@ -93,6 +93,7 @@ import { toneFor } from '../shared/tone';
             <li>Protected user context endpoint that rejects anonymous calls</li>
             <li>Project documentation served by the API and rendered here</li>
             <li>OpenAPI-generated contract types shared with the client</li>
+            <li>Externally verified Docker builds and Compose startup; evidence in Development status</li>
           </ul>
         </section>
         <section class="panel"><div class="panel-head">Deliberately absent</div>
@@ -100,7 +101,7 @@ import { toneFor } from '../shared/tone';
             <li>Borrowers, facilities, covenants or financial figures</li>
             <li>Compliance pass or breach statuses</li>
             <li>A signed-in user or mocked identity</li>
-            <li>Production deployment or verified container images</li>
+            <li>Production deployment or bank-certified container images</li>
             <li>Tested micro-frontend federation at runtime</li>
           </ul>
         </section>

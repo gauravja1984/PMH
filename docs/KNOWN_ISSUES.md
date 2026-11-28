@@ -1,6 +1,7 @@
 # Known issues and explicit limits
 
-1. Docker engine unavailable here. Dockerfiles/Compose need the supplied external CI smoke job.
+1. Docker engine remains unavailable here, but Docker builds and Compose startup passed
+   externally on 2026-11-28. See DEVELOPMENT_STATUS.md for the tested revision and evidence.
 2. Enterprise OIDC not configured. Protected requests correctly return 401; no interactive SSO
    or fake logged-in identity is provided. Local development JWKS adapter requires a separate fixture.
 3. Native Federation independent remote loading is not accepted merely because local routes lazy-load.

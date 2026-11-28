@@ -89,7 +89,7 @@ export class RoadmapPage {
     else if (p.kind === 'protected') items.push({ label: 'Anonymous context request refused', evidence: 'GET /api/v1/platform/context', tone: p.status === 401 ? 'ok' : 'warn', result: p.status === 401 ? 'Anonymous request refused (401)' : 'Refused with 403, expected 401' });
     else if (p.kind === 'authenticated') items.push({ label: 'Anonymous context request refused', evidence: 'GET /api/v1/platform/context', tone: 'bad', result: 'Open without token' });
     else items.push({ label: 'Anonymous context request refused', evidence: 'GET /api/v1/platform/context', tone: 'bad', result: 'Error ' + p.status });
-    items.push({ label: 'Docker build and run verified', evidence: 'Container pipeline', tone: 'warn', result: 'Pending' });
+    items.push({ label: 'Docker build and run verified', evidence: 'External run 2026-11-28; tested revision in Development status', tone: 'ok', result: 'Passed externally' });
     items.push({ label: 'Production deployment', evidence: 'Deployment guide', tone: 'neutral', result: 'Not in scope' });
     return items;
   });
