@@ -6,7 +6,10 @@ Phase 0 only. Phase 1 has NOT started. No business modules or lending data have 
 ## Current outcome
 
 Native development foundation implemented and locally verified on 2026-11-28.
-**Overall Phase 0 exit gate remains OPEN** for the external checks below.
+Docker image builds and Compose smoke checks also passed on an external GitHub
+Actions runner on 2026-11-28; evidence is recorded below.
+**Docker container gate is CLOSED. Overall Phase 0 exit gate remains OPEN**
+for the remaining enterprise identity/infrastructure checks below.
 This is not a claim of bank production readiness.
 
 ## Completed implementation
@@ -19,7 +22,8 @@ This is not a claim of bank production readiness.
   RBAC, development JWKS adapter and scope/separation-of-duties foundation contracts.
 - PostgreSQL: V1 infrastructure-only Flyway migration; JPA validation, not automatic DDL.
 - Versioned OpenAPI contract, generated Angular contract types and API conventions.
-- Portable Docker/Compose files and GitHub Actions definitions. External pipeline execution is not claimed.
+- Portable Docker/Compose files and GitHub Actions verification, including an actual
+  passing external image-build/migration/Compose run.
 - README plus all 18 required docs, physical foundation dictionary and full future logical ER model.
 
 ## Executed verification ledger
@@ -38,6 +42,8 @@ This is not a claim of bank production readiness.
 | Published documentation | All 19 whitelisted documents returned HTTP 200 |
 | Swagger exploration | Static authoritative contract and Swagger resources/configuration covered by passing integration test |
 | Visual inspection | Desktop overview (1440×1000) and phone security page (402×874) rendered correctly; phone showed expected live 401 |
+| External GitHub Actions foundation job | Passed contract generation/drift, Angular typecheck, 26 tests / 6 files, production build and Maven verification (32 tests, none skipped) |
+| External Docker image builds and Compose smoke | Passed on Ubuntu linux/amd64, Docker 29.4.2 / Compose v5.1.3; see revision and run evidence below |
 
 Frontend coverage includes API service/loading/errors, lazy routing, markdown escaping,
 security component 401/403/200/error/retry states, reactive form validation and host-token
@@ -63,14 +69,13 @@ immutable runtime snapshot so Maven verification cannot overwrite the live artif
 The initial managed launcher path was corrected to use package-relative execution.
 
 ## Outstanding external gates
-- Docker image build and Compose startup cannot be executed in this environment.
+- Docker gate resolved externally; Docker still cannot execute inside this development environment.
 - Enterprise OIDC tenant, real JWKS rotation and host-portal SSO not supplied.
 - Independently deployed federation remotes are Phase 8, not implied by Angular lazy routes.
 - Production infrastructure, TLS/at-rest encryption, HA, restore and bank security review remain future work.
 
 ## Exact next task
-Run the checked-in Docker Compose smoke job on a Docker-capable runner and record its result.
-Then configure/verify the approved enterprise OIDC identity adapter and agree on remaining
+Configure/verify the approved enterprise OIDC identity adapter and agree on remaining
 foundation deferrals. Only after the Phase 0 gate is closed may a separate Phase 1 request begin.
 
 ## Container verification preparation (2026-11-28)
@@ -87,4 +92,47 @@ invalid-token rejection, correlation/security headers, foundation-only schema co
 synthetic audit insert rollback, nonroot runtime users and internal-only DB/API ports.
 Each run has an isolated project/volume and retains diagnostics before disposable cleanup.
 Repository approved by the user: `https://github.com/gauravja1984/PMH`.
-External run result: **pending — no Docker success is claimed yet**.
+External run result: **PASSED**, as recorded in the execution ledger below.
+
+### External execution ledger
+
+- [Initial GitHub Actions run](https://github.com/gauravja1984/PMH/actions/runs/46116863122),
+  revision `7abb3f901e5346622cad462754d955300f8f19ec`, on 2026-11-28:
+  foundation verification job **passed** (contract generation/drift, Angular typecheck,
+  tests/build and Maven verification). Compose job **failed during web image build**:
+  unpinned Corepack selected pnpm 12.23.0, which rejected the pnpm 10 lockfile.
+  Compose diagnostics were retained and disposable cleanup passed.
+- Correction: pinned pnpm 10.26.1 in the web Docker build and CI setup. The lockfile
+  remains frozen; no dependency or supply-chain checks were disabled.
+- [Passing GitHub Actions run](https://github.com/gauravja1984/PMH/actions/runs/46117068689),
+  revision `8892a9263a11be65e19d31b8b414de45ede7b1f5`,
+  2026-11-28 **06:32:20–06:33:41 UTC**. Both `verify` and `compose-smoke` concluded
+  **success** on the external Ubuntu runner. This revision contains the complete
+  tested runtime/container configuration; subsequent documentation-only changes
+  record this result and are not represented as having been in the tested images.
+
+| Container check | Actual external evidence |
+|---|---|
+| API / web image builds | Both completed; linux/amd64 image IDs `98ad1c82eb33` / `4b76867ead29` |
+| Database | Fresh `postgres:17-alpine` volume, no host port, healthy |
+| Explicit Flyway | `migrate` applied V1, `validate` passed, repeat `migrate` reported no migration necessary; Compose migration service exited 0 |
+| History/schema | Exactly one successful versioned V1; only `audit_event`, `outbox_event`, `consumer_receipt`, `flyway_schema_history` |
+| Readiness / status | HTTP success; readiness `UP`, database `UP`, migrations `1`, phase `PHASE_0`, security `UNCONFIGURED_FAIL_CLOSED`, business modules `false` |
+| Angular ingress | Root and `/security` deep link returned the Angular shell through Nginx |
+| Authentication boundary | Anonymous and synthetic-invalid bearer requests returned HTTP 401 Problem Details with matching correlation IDs and security headers |
+| Synthetic data safety | Infrastructure tables initially empty; synthetic audit insert rolled back; final audit row count 0; no customer/lending data used |
+| Runtime users | API UID 100 and web UID 101, both nonroot |
+| Network exposure | DB/API port bindings empty; only web published on host port 8088 |
+| Cleanup | All four disposable containers, project network and owned database volume removed successfully |
+
+Evidence:
+- [Compose logs, HTTP payloads/headers and service state](https://github.com/gauravja1984/PMH/actions/runs/46117068689/artifacts/15251932152)
+  (`compose-evidence-46117068689-1`, retained 14 days;
+  ZIP SHA-256 `3e48160966e35fe59373ccd93d44c9e220b150cf3b4ef70836e753f9f77e788f`).
+- [Backend test reports](https://github.com/gauravja1984/PMH/actions/runs/46117068689/artifacts/15252277506).
+- Full job logs are linked from the passing run; this ledger preserves the observed
+  outcome beyond the artifact retention period.
+
+This closes only the container gate. It does not verify an enterprise issuer, real JWKS
+rotation, authenticated host-portal SSO, production infrastructure or bank readiness.
+No application publication, production migration or Phase 1/business implementation occurred.
