@@ -133,6 +133,24 @@ Evidence:
 - Full job logs are linked from the passing run; this ledger preserves the observed
   outcome beyond the artifact retention period.
 
+### Final source verification
+
+After aligning the overview, shell badge, roadmap gate and known-issues text with
+the recorded result, the complete source was verified again:
+- [Final passing external run](https://github.com/gauravja1984/PMH/actions/runs/46117420024),
+  tested revision `dc1b37f2d521cde2469f47151afc3173521ea9c9`,
+  2026-11-28 **06:36:53–06:38:15 UTC**.
+- Both `verify` and `compose-smoke` passed, including the image builds and all
+  migration/readiness/status/security/schema/runtime assertions above.
+  The disposable database volume was removed at 06:38:12 UTC.
+- [Final Compose evidence](https://github.com/gauravja1984/PMH/actions/runs/46117420024/artifacts/15252018911),
+  ZIP SHA-256 `65f93927afee1cb0e4f4c83d85ea25aa9d7663b1f87b5c6c1a1c2faf19f36278`
+  (14-day retention).
+- [Final backend test reports](https://github.com/gauravja1984/PMH/actions/runs/46117420024/artifacts/15252715382).
+- Native preview restarted successfully; visual inspection confirmed the external
+  verification label and live API status without browser errors.
+- This final ledger addition is documentation-only and follows the tested revision.
+
 This closes only the container gate. It does not verify an enterprise issuer, real JWKS
 rotation, authenticated host-portal SSO, production infrastructure or bank readiness.
 No application publication, production migration or Phase 1/business implementation occurred.
