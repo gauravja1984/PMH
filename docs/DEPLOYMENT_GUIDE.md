@@ -1,5 +1,19 @@
 # Development and deployment guide
 
+## Entra runtime configuration
+
+Configure `PMH_ENTRA_TENANT_ID`, `PMH_ENTRA_SPA_CLIENT_ID`,
+`PMH_ENTRA_API_CLIENT_ID` and `PMH_ENTRA_API_SCOPE` on the API, not in frontend source.
+Use environment-specific app registrations and redirect URIs. No SPA client secret is required.
+The frontend loads allowlisted public identifiers from the API at runtime; restart the API
+after changes and use Security → Reload configuration. Invalid identifiers keep sign-in disabled.
+For Entra, do not also configure generic OIDC settings or activate `dev-auth`.
+See ENTRA_SSO_SETUP.md for permissions, consent, test access and production restrictions.
+Deploy the static `/auth/redirect.html`, `redirect.js` and Microsoft redirect-bridge asset
+together. The callback must remain a standalone page without Angular/router initialization.
+Docker Compose forwards the four optional identifiers to the API; empty values preserve
+unconfigured, fail-closed behavior. A production deployment needs its own approved values.
+
 ## Native preview
 
 Java 21/Maven run `backend/target/pmh-platform.jar` behind `/api`.

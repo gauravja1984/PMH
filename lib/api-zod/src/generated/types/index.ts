@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './authConfiguration';
+export * from './authConfigurationProvider';
+export * from './authConfigurationState';
 export * from './badRequestResponse';
 export * from './diagnosticInput';
 export * from './forbiddenResponse';

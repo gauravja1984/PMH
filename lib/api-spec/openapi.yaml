@@ -11,6 +11,19 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /v1/platform/auth-configuration:
+    get:
+      operationId: getAuthConfiguration
+      summary: Read public Microsoft Entra sign-in configuration
+      description: No secrets or tokens. READY means syntactically configured, not verified against a real tenant.
+      security: []
+      responses:
+        "200":
+          description: Validated configuration or explicit setup errors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthConfiguration"
   /v1/platform/status:
     get:
       operationId: getPlatformStatus
@@ -132,6 +145,20 @@ components:
           schema:
             $ref: "#/components/schemas/Problem"
   schemas:
+    AuthConfiguration:
+      type: object
+      required: [provider, state, enabled, tenantId, clientId, authority, scope, errors]
+      properties:
+        provider: { type: string, enum: [MICROSOFT_ENTRA] }
+        state: { type: string, enum: [UNCONFIGURED, INVALID, READY] }
+        enabled: { type: boolean }
+        tenantId: { type: string }
+        clientId: { type: string }
+        authority: { type: string }
+        scope: { type: string }
+        errors:
+          type: array
+          items: { type: string }
     Problem:
       type: object
       required: [type, title, status, detail, instance, correlationId]

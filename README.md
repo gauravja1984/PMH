@@ -9,6 +9,11 @@ Read [development status](docs/DEVELOPMENT_STATUS.md), [architecture](docs/SOLUT
 and the [roadmap](docs/DEVELOPMENT_PLAN.md) before changing the application.
 The original requirements are retained in `attached_assets/`.
 
+Microsoft Entra integration is implemented but live SSO acceptance is still open.
+Administrator setup: [Entra SSO handoff](docs/ENTRA_SSO_SETUP.md). The Security page
+shows configuration errors, the exact standalone MSAL callback URI and live API checks.
+Placeholder identifiers do not enable sign-in or close the Phase 0 gate.
+
 ## Project structure
 
 | Location | Responsibility |

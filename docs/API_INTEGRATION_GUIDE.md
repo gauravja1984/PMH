@@ -1,7 +1,9 @@
 # API integration guide
 
 1. Use HTTPS and the supplied OpenAPI contract; never send identity in query parameters.
-2. Obtain an enterprise OIDC access token for audience `pmh-api`.
+2. For Entra, obtain a delegated API access token for the API registration's client GUID,
+   requesting `PMH_ENTRA_API_SCOPE` from the authorized frontend. `pmh-api` is only the
+   generic OIDC fallback audience when no Entra settings are supplied.
 3. Send `Authorization: Bearer <access-token>` and optionally `X-Correlation-ID`.
 4. Treat 401 as missing/invalid/expired identity and 403 as insufficient privilege.
 5. Never persist bearer tokens in localStorage, log them or place them in URLs.

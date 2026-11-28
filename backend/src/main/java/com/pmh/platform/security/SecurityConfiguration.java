@@ -45,7 +45,7 @@ public class SecurityConfiguration {
                 .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
                 .httpStrictTransportSecurity(s -> s.includeSubDomains(true).maxAgeInSeconds(Duration.ofDays(365).toSeconds())))
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/healthz", "/v1/platform/status", "/v1/platform/documentation/*",
+                .requestMatchers("/healthz", "/v1/platform/status", "/v1/platform/auth-configuration", "/v1/platform/documentation/*",
                         "/actuator/health", "/actuator/health/**", "/openapi.yaml",
                         "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/swagger-config").permitAll()
                 .requestMatchers("/v3/api-docs", "/v3/api-docs/**").hasRole("PLATFORM_ADMIN")
@@ -75,7 +75,15 @@ public class SecurityConfiguration {
     @Bean
     @Profile("!dev-auth")
     JwtDecoder jwtDecoder(@Value("${pmh.security.issuer:}") String issuer,
-            @Value("${pmh.security.audience}") String audience) {
+            @Value("${pmh.security.audience}") String audience, EntraSettings entra) {
+        if (entra.supplied()) {
+            if (!entra.enabled()) return token -> { throw new BadJwtException("Entra configuration is invalid"); };
+            // Lazy JWKS fetch; never perform discovery against user-controlled URLs.
+            NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(entra.jwksUri()).build();
+            decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                    validators(entra.issuer(), entra.apiClientId()), new EntraTokenValidator(entra)));
+            return decoder;
+        }
         if (issuer.isBlank()) return token -> { throw new BadJwtException("Identity provider not configured"); };
         if (!issuer.startsWith("https://")) throw new IllegalStateException("OIDC issuer must use HTTPS");
         NimbusJwtDecoder decoder = JwtDecoders.fromIssuerLocation(issuer);

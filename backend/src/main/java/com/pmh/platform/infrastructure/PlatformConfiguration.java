@@ -2,6 +2,7 @@ package com.pmh.platform.infrastructure;
 
 import com.pmh.platform.application.PlatformProbe;
 import com.pmh.platform.application.PlatformStatusService;
+import com.pmh.platform.security.EntraSettings;
 import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -22,7 +23,10 @@ public class PlatformConfiguration {
         };
     }
     @Bean PlatformStatusService platformStatusService(PlatformProbe probe, Clock clock,
-            @Value("${pmh.security.issuer:}") String issuer) {
-        return new PlatformStatusService(probe, clock, issuer.isBlank() ? "UNCONFIGURED_FAIL_CLOSED" : "OIDC_JWT");
+            @Value("${pmh.security.issuer:}") String issuer, EntraSettings entra) {
+        String mode = entra.supplied()
+                ? (entra.enabled() ? "ENTRA_CONFIGURED_UNVERIFIED" : "ENTRA_INVALID_FAIL_CLOSED")
+                : issuer.isBlank() ? "UNCONFIGURED_FAIL_CLOSED" : "OIDC_JWT";
+        return new PlatformStatusService(probe, clock, mode);
     }
 }

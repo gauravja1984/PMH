@@ -24,7 +24,7 @@ public class PlatformController {
             "DATABASE_DESIGN", "ENTITY_RELATIONSHIP_DIAGRAM", "API_SPECIFICATION", "API_INTEGRATION_GUIDE",
             "MICRO_FRONTEND_GUIDE", "RULE_ENGINE_DESIGN", "DOCUMENT_RULES_SPECIFICATION",
             "COVENANT_ENGINE_SPECIFICATION", "SECURITY_DESIGN", "TESTING_STRATEGY",
-            "DEPLOYMENT_GUIDE", "KNOWN_ISSUES", "CHANGELOG");
+            "DEPLOYMENT_GUIDE", "KNOWN_ISSUES", "CHANGELOG", "ENTRA_SSO_SETUP");
     private final PlatformStatusService service;
     private final PlatformMapper mapper;
 

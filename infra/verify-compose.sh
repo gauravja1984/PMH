@@ -6,6 +6,8 @@ if ! [[ "${COMPOSE_PROJECT_NAME:-}" =~ ^pmh-ci-[a-z0-9][a-z0-9-]*$ ]]; then
   exit 1
 fi
 : "${PMH_DB_PASSWORD:?Provide a disposable test password}"
+# This suite controls only synthetic public identifiers, not ambient tenant settings.
+export PMH_ENTRA_TENANT_ID= PMH_ENTRA_SPA_CLIENT_ID= PMH_ENTRA_API_CLIENT_ID= PMH_ENTRA_API_SCOPE=
 evidence=generated-artifacts/compose
 mkdir -p "$evidence"
 # Always use the checked-in stack, never an ambient Compose override.
@@ -73,6 +75,7 @@ print(f"PASS: {stage}: readiness UP, database UP, migration count 1, Phase 0, fa
 PY
 }
 check_platform initial
+bash infra/verify-compose-auth.sh
 for path in / /security; do
   curl --fail --silent --show-error --max-time 20 "http://localhost:8088$path" |
     grep -q '<pmh-root'

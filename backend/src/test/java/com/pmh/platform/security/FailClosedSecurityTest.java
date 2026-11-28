@@ -8,12 +8,12 @@ import static org.assertj.core.api.Assertions.*;
 
 class FailClosedSecurityTest {
     @Test void unconfiguredIdentityRejectsEveryToken() {
-        var decoder = new SecurityConfiguration().jwtDecoder("", "pmh-api");
+        var decoder = new SecurityConfiguration().jwtDecoder("", "pmh-api", new EntraSettings("", "", "", ""));
         assertThatThrownBy(() -> decoder.decode("unsigned-or-unconfigured"))
                 .isInstanceOf(JwtException.class);
     }
     @Test void enterpriseIssuerCannotUsePlainHttp() {
-        assertThatThrownBy(() -> new SecurityConfiguration().jwtDecoder("http://identity.invalid", "pmh-api"))
+        assertThatThrownBy(() -> new SecurityConfiguration().jwtDecoder("http://identity.invalid", "pmh-api", new EntraSettings("", "", "", "")))
                 .isInstanceOf(IllegalStateException.class).hasMessage("OIDC issuer must use HTTPS");
     }
     @Test void developmentProfilesCannotBeCombinedWithProduction() {

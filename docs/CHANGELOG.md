@@ -1,5 +1,16 @@
 # Changelog
 
+## Entra foundation integration
+
+- Added validated Entra runtime configuration and explicit disabled/invalid/ready states.
+- Added Angular MSAL 5 popup sign-in, memory-only token cache, silent renewal, local/provider
+  sign-out and separate authenticated-context/admin-boundary checks.
+- Added a standalone response bridge: register `/auth/redirect.html` as the SPA redirect URI.
+- Pinned API validation to the configured tenant, API audience, frontend, delegated scope
+  and v2 access tokens; retained server-side roles and fail-closed behavior.
+- Added configuration, signed-token and frontend regression tests and administrator guidance.
+- No live tenant acceptance or Phase 1 implementation is claimed.
+
 ## Phase 0 foundation
 
 - Established commercial-lending bounded contexts, clean dependency direction and phased acceptance gates.

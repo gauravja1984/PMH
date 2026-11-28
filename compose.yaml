@@ -38,6 +38,10 @@ services:
       PMH_DB_USERNAME: pmh
       PMH_DB_PASSWORD: ${PMH_DB_PASSWORD:?Set PMH_DB_PASSWORD}
       PORT: "8080"
+      PMH_ENTRA_TENANT_ID: ${PMH_ENTRA_TENANT_ID:-}
+      PMH_ENTRA_SPA_CLIENT_ID: ${PMH_ENTRA_SPA_CLIENT_ID:-}
+      PMH_ENTRA_API_CLIENT_ID: ${PMH_ENTRA_API_CLIENT_ID:-}
+      PMH_ENTRA_API_SCOPE: ${PMH_ENTRA_API_SCOPE:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

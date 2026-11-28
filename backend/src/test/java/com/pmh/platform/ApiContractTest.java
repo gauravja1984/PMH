@@ -16,7 +16,9 @@ class ApiContractTest {
             var paths = (Map<String, Object>) spec.get("paths");
             assertThat(paths.keySet()).containsExactlyInAnyOrder(
                     "/healthz", "/v1/platform/status", "/v1/platform/context",
-                    "/v1/platform/documentation/{name}", "/v1/platform/diagnostics");
+                    "/v1/platform/documentation/{name}", "/v1/platform/diagnostics", "/v1/platform/auth-configuration");
+            var authConfig = (Map<String, Object>) ((Map<String, Object>) paths.get("/v1/platform/auth-configuration")).get("get");
+            assertThat((List<?>) authConfig.get("security")).isEmpty();
             var context = (Map<String, Object>) ((Map<String, Object>) paths.get("/v1/platform/context")).get("get");
             assertThat((List<?>) context.get("security")).hasSize(1);
             var components = (Map<String, Object>) spec.get("components");

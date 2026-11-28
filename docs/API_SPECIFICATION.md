@@ -16,6 +16,7 @@ React client is generated for workspace compatibility, not used by PMH.
 | GET /api/healthz | Process liveness `{status:"ok"}` (not database health) | public, 200 |
 | GET /api/actuator/health/readiness | Readiness including PostgreSQL | public, 200/503, details hidden |
 | GET /api/v1/platform/status | Live JDBC probe, successful Flyway migration count, phase and configured security mode | public foundation metadata, 200/503 |
+| GET /api/v1/platform/auth-configuration | Public Entra provider/state/enabled/client/authority/scope and setup errors; no secrets or tokens; no-store | public configuration, 200 |
 | GET /api/v1/platform/context | Validated subject and authorities; no simulated identity | bearer JWT, 200/401 |
 | GET /api/v1/platform/documentation/{name} | Whitelisted packaged documentation text, not arbitrary filesystem reads | public development documentation, 200/404 |
 | POST /api/v1/platform/diagnostics | Validate/echo `{label:string}`; no persistence/business operation | PLATFORM_ADMIN, 200/400/401/403 |

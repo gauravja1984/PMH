@@ -30,6 +30,9 @@ Tests use uniquely named, owned schemas and remove only those test schemas.
 Production startup Flyway is disabled; managed production schema application belongs to Publish.
 External bank-managed PostgreSQL uses an independently approved release migration job.
 Default security rejects all bearer tokens until an approved OIDC issuer is configured.
+Microsoft Entra is the selected enterprise IdP. The four PMH_ENTRA_* values are runtime
+API configuration; invalid/partial values fail closed. MSAL 5 uses the standalone
+`auth/redirect.html` bridge, not the Angular root page. See docs/ENTRA_SSO_SETUP.md.
 
 ## Gotchas
 

@@ -55,6 +55,11 @@ pmh:
   security:
     issuer: ${PMH_OIDC_ISSUER:}
     audience: ${PMH_OIDC_AUDIENCE:pmh-api}
+    entra:
+      tenant-id: ${PMH_ENTRA_TENANT_ID:}
+      client-id: ${PMH_ENTRA_SPA_CLIENT_ID:}
+      api-client-id: ${PMH_ENTRA_API_CLIENT_ID:}
+      scope: ${PMH_ENTRA_API_SCOPE:}
 springdoc:
   api-docs:
     enabled: true

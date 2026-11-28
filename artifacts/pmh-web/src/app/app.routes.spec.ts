@@ -32,8 +32,9 @@ describe('routing', () => {
 });
 
 describe('doc catalogue', () => {
-  it('lists the 19 published documents', () => {
-    expect(DOC_CATALOG.length).toBe(19);
+  it('lists the 20 published documents including Entra setup', () => {
+    expect(DOC_CATALOG.length).toBe(20);
+    expect(isKnownDoc('ENTRA_SSO_SETUP')).toBe(true);
     expect(isKnownDoc('KNOWN_ISSUES')).toBe(true);
     expect(isKnownDoc('../etc/passwd')).toBe(false);
   });

@@ -17,7 +17,8 @@ public class DevelopmentAuthenticationAdapter {
     @Bean
     JwtDecoder developmentJwtDecoder(@Value("${pmh.security.issuer}") String issuer,
             @Value("${pmh.security.audience}") String audience,
-            @Value("${PMH_DEV_JWKS_URI}") String jwksUri) {
+            @Value("${PMH_DEV_JWKS_URI}") String jwksUri, EntraSettings entra) {
+        if (entra.supplied()) throw new IllegalStateException("dev-auth cannot be combined with Entra settings");
         requireLoopback(issuer);
         requireLoopback(jwksUri);
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwksUri).build();

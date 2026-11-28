@@ -1,5 +1,20 @@
 # Verification strategy
 
+## Entra integration regressions
+
+Backend tests validate configuration gating and actual RSA-signed synthetic v2 tokens:
+tenant, authorized frontend, API audience, delegated scope, issuer, expiry/not-before and
+signature. They reject Graph/frontend-ID/app-only token shapes and prevent the local
+fixture profile from overriding Entra configuration. MockMvc confirms public no-store
+configuration, protected context and administrator authority checks.
+
+Angular tests cover disabled placeholders, popup cancellation, memory-cache configuration,
+silent renewal, stop-on-renewal-failure, sign-out/cache clearing, renewal/sign-out races,
+configuration retry and separate anonymous/authenticated/admin evidence rendering.
+Mocked MSAL responses are test-only and are never a production authentication adapter.
+These tests do not verify an actual Entra tenant, real MFA, host SSO or Microsoft key rollover.
+Follow ENTRA_SSO_SETUP.md for the required external acceptance evidence.
+
 ## Phase 0 repeatable checks
 
 ```sh

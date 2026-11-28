@@ -5,6 +5,33 @@
  * PMH Phase 0 foundation contract. Business APIs are not implemented.
  * OpenAPI spec version: 0.1.0
  */
+export type AuthConfigurationProvider = typeof AuthConfigurationProvider[keyof typeof AuthConfigurationProvider];
+
+
+export const AuthConfigurationProvider = {
+  MICROSOFT_ENTRA: 'MICROSOFT_ENTRA',
+} as const;
+
+export type AuthConfigurationState = typeof AuthConfigurationState[keyof typeof AuthConfigurationState];
+
+
+export const AuthConfigurationState = {
+  UNCONFIGURED: 'UNCONFIGURED',
+  INVALID: 'INVALID',
+  READY: 'READY',
+} as const;
+
+export interface AuthConfiguration {
+  provider: AuthConfigurationProvider;
+  state: AuthConfigurationState;
+  enabled: boolean;
+  tenantId: string;
+  clientId: string;
+  authority: string;
+  scope: string;
+  errors: string[];
+}
+
 export interface Problem {
   type: string;
   title: string;

@@ -7,6 +7,7 @@ export const DOC_CATALOG: readonly DocEntry[] = [
   { name: 'ARCHITECTURE_DECISIONS', title: 'Architecture decisions', group: 'Architecture' },
   { name: 'MICRO_FRONTEND_GUIDE', title: 'Micro-frontend guide', group: 'Architecture' },
   { name: 'SECURITY_DESIGN', title: 'Security design', group: 'Architecture' },
+  { name: 'ENTRA_SSO_SETUP', title: 'Entra SSO administrator setup', group: 'Architecture' },
   { name: 'DATABASE_DESIGN', title: 'Database design', group: 'Data & API' },
   { name: 'ENTITY_RELATIONSHIP_DIAGRAM', title: 'Entity relationship diagram', group: 'Data & API' },
   { name: 'API_SPECIFICATION', title: 'API specification', group: 'Data & API' },

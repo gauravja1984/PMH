@@ -60,7 +60,7 @@ jobs:
           mkdir -p generated-artifacts/compose
           set -o pipefail
           python3 infra/test-compose-safety.py 2>&1 | tee generated-artifacts/compose/safety-tests.log
-      - name: Verify disposable startup, persistence and separate backup recovery
+      - name: Verify disposable sign-in configuration, persistence and separate backup recovery
         run: |
           mkdir -p generated-artifacts/compose
           set -o pipefail

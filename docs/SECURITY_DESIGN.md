@@ -1,6 +1,38 @@
 # Security foundation and outstanding controls
 
-## Implemented boundary
+## Microsoft Entra integration
+
+Microsoft Entra ID is the selected enterprise identity provider. Angular uses official
+MSAL Browser 5, authorization code/PKCE and interactive popups. Access/ID/refresh token
+cache is memory-only, not localStorage. MSAL manages its own transient transaction state.
+Reloading the application requires sign-in again. Runtime configuration comes from the
+public, no-store `/api/v1/platform/auth-configuration` endpoint, never a frontend secret.
+See ENTRA_SSO_SETUP.md for administrator steps and the dedicated response-bridge callback.
+
+All four `PMH_ENTRA_*` settings must be valid. Placeholder/partial values disable the
+UI and reject all bearer tokens, even when generic legacy OIDC settings are present.
+Valid configuration is labelled **configured, unverified**, not accepted SSO.
+The API pins the Microsoft tenant issuer and JWKS host, validates RS256 signature,
+audience (API application client GUID), time and subject, and requires matching `tid`,
+`ver=2.0`, `azp` (frontend registration) and the delegated `scp` permission.
+Graph tokens, frontend ID tokens and app-only tokens are not API access tokens.
+Existing `roles` mapping and `PLATFORM_ADMIN` method checks remain server-enforced.
+Do not combine Entra settings with the local `dev-auth` fixture profile.
+
+Silent token acquisition failure stops the outgoing API request and requires renewed
+sign-in; it never silently downgrades a protected request to anonymous. Sign-out clears
+the local identity immediately, then attempts Microsoft sign-out and clears the SDK cache.
+Already-issued bearer tokens remain subject to their expiration/provider revocation behavior;
+local sign-out is not proof of immediate server-side token revocation.
+The security page checks anonymous refusal separately using an interceptor-free client.
+SDK sign-in alone is not server acceptance: authenticated context and admin-boundary
+checks are separately displayed, without exposing tokens. No business records are written.
+
+Live tenant login, authorized/ordinary user cases, expiry/renewal, provider sign-out,
+host-portal integration and real Microsoft signing-key rollover remain acceptance gates.
+Synthetic signed-token and mocked SDK tests do not close those external gates.
+
+## Implemented generic boundary
 
 Spring Security stateless OAuth2 resource server. Without configured issuer **all bearer
 tokens fail closed**. With `PMH_OIDC_ISSUER` (HTTPS) and `PMH_OIDC_AUDIENCE`, signature/JWKS,

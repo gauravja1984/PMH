@@ -110,7 +110,7 @@ import { toneFor } from '../shared/tone';
       <h2 class="section-title">Workspace</h2>
       <nav class="routes" aria-label="Workspace sections">
         <a routerLink="/architecture"><span>01</span>Architecture<small>Layers, boundaries and contract flow</small></a>
-        <a routerLink="/documentation"><span>02</span>Documentation<small>19 project documents, read live from the API</small></a>
+        <a routerLink="/documentation"><span>02</span>Documentation<small>20 project documents, read live from the API</small></a>
         <a routerLink="/roadmap"><span>03</span>Roadmap & gate<small>Phases 0 to 10 and the foundation exit gate</small></a>
         <a routerLink="/security"><span>04</span>Security<small>Run the fail-closed identity check</small></a>
         <a routerLink="/design-system"><span>05</span>Design system<small>Tokens, status language, form patterns</small></a>

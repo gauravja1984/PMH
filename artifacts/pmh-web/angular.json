@@ -19,7 +19,10 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "assets": [{ "glob": "**/*", "input": "public" }],
+            "assets": [
+              { "glob": "**/*", "input": "public" },
+              { "glob": "msal-redirect-bridge.min.js", "input": "node_modules/@azure/msal-browser/lib/redirect-bridge", "output": "auth" }
+            ],
             "styles": ["src/styles.scss"]
           },
           "configurations": {

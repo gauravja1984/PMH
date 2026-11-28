@@ -28,7 +28,10 @@ export const HOST_AUTH_CONTEXT = new InjectionToken<HostAuthContext>('HOST_AUTH_
 /** Attaches the host-supplied bearer token to same-origin API calls only. No token, no header. */
 export const hostAuthInterceptor: HttpInterceptorFn = (req, next) => {
   const base = inject(API_BASE_URL);
-  if (!req.url.startsWith(base + '/') || req.headers.has('Authorization')) return next(req);
+  const path = req.url.split('?')[0];
+  const publicPaths = [base + '/healthz', base + '/v1/platform/status', base + '/v1/platform/auth-configuration'];
+  if (!req.url.startsWith(base + '/') || req.headers.has('Authorization')
+      || publicPaths.includes(path) || path.startsWith(base + '/v1/platform/documentation/')) return next(req);
   return inject(HOST_AUTH_CONTEXT).getAccessToken().pipe(
     take(1),
     switchMap((token) => next(token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req)),

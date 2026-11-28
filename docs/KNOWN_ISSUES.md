@@ -2,8 +2,11 @@
 
 1. Docker engine remains unavailable here, but Docker builds and Compose startup passed
    externally on 2026-11-28. See DEVELOPMENT_STATUS.md for the tested revision and evidence.
-2. Enterprise OIDC not configured. Protected requests correctly return 401; no interactive SSO
-   or fake logged-in identity is provided. Local development JWKS adapter requires a separate fixture.
+2. Microsoft Entra integration is implemented but not verified against a live tenant.
+   Current saved identifiers are placeholders, so sign-in is disabled and bearer requests
+   fail closed. An administrator must supply real registrations/consent/test access.
+   MSAL 5 requires the dedicated `/auth/redirect.html` SPA callback, not the root URL
+   previously suggested. See ENTRA_SSO_SETUP.md; Phase 1 remains blocked.
 3. Native Federation independent remote loading is not accepted merely because local routes lazy-load.
    Actual remotes and banking-host SSO are Phase 8.
 4. No business functionality exists by design. No customer master records, financial metrics,

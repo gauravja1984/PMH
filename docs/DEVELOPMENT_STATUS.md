@@ -5,6 +5,38 @@ Phase 0 only. Phase 1 has NOT started. No business modules or lending data have 
 
 ## Current outcome
 
+### Latest increment: Microsoft Entra integration
+
+Implemented Angular MSAL Browser 5 popup sign-in with memory-only token cache,
+silent renewal, explicit reauthentication errors, local/provider sign-out and a
+standalone response bridge. The Security page separately checks deliberately anonymous
+access, authenticated API context and the PLATFORM_ADMIN diagnostics boundary.
+
+Added public, no-store runtime configuration and pinned Spring token validation to
+the Microsoft tenant, v2 issuer, API audience, authorized frontend and delegated scope,
+in addition to existing signature/time/subject and role checks.
+Placeholder or partial settings explicitly disable sign-in and reject bearer tokens;
+they do not trigger a generic OIDC fallback or invented development identity.
+
+Latest executed local checks:
+- Angular: **38 tests / 7 files passed**, production build passed, all three callback
+  assets included in the production output.
+- Java: **51 tests passed**, zero failures/errors/skips; Maven verify and JAR packaging passed.
+- OpenAPI code generation and full workspace TypeScript checks passed.
+- Aligned the canvas sandbox's Vite patch dependency to resolve incompatible plugin peer types
+  found by the full-workspace check. No application framework or canvas UI was replaced.
+
+**External identity acceptance remains OPEN.** Saved development Entra settings are
+placeholder labels, not real registration identifiers. Administrator-issued settings,
+consent and approved test access are needed to verify actual sign-in, both role cases,
+renewal, provider sign-out and Microsoft key rollover. See ENTRA_SSO_SETUP.md.
+The required SPA callback now ends in `/auth/redirect.html`, replacing the earlier root-URI suggestion.
+Phase 1 has not started. No lending records, business tables or business migrations were added.
+This increment has not been reverified on an external Docker runner; historical container,
+persistence and restore evidence below applies to its explicitly recorded revisions.
+
+### Original foundation outcome
+
 Native development foundation implemented and locally verified on 2026-11-28.
 Docker image builds and Compose smoke checks also passed on an external GitHub
 Actions runner on 2026-11-28; evidence is recorded below.
@@ -26,7 +58,7 @@ This is not a claim of bank production readiness.
   passing external image-build/migration/Compose run.
 - README plus all 18 required docs, physical foundation dictionary and full future logical ER model.
 
-## Executed verification ledger
+## Original foundation verification ledger
 
 | Command / check | Result |
 |---|---|
@@ -69,14 +101,16 @@ immutable runtime snapshot so Maven verification cannot overwrite the live artif
 The initial managed launcher path was corrected to use package-relative execution.
 
 ## Outstanding external gates
-- Docker gate resolved externally; Docker still cannot execute inside this development environment.
+- Docker gate resolved on disposable external runners; execution evidence is recorded below.
 - Enterprise OIDC tenant, real JWKS rotation and host-portal SSO not supplied.
 - Independently deployed federation remotes are Phase 8, not implied by Angular lazy routes.
 - Production infrastructure, TLS/at-rest encryption, HA, restore and bank security review remain future work.
 
 ## Exact next task
-Configure/verify the approved enterprise OIDC identity adapter and agree on remaining
-foundation deferrals. Only after the Phase 0 gate is closed may a separate Phase 1 request begin.
+Have the Entra administrator supply real registrations, consent and approved test access;
+register the standalone callback shown on Security. Restart the API and verify real sign-in,
+both authority cases and the remaining external identity checks. Agree on remaining foundation
+deferrals explicitly. Phase 1 remains paused under the user's SSO-first decision.
 
 ## Container verification preparation (2026-11-28)
 
@@ -154,3 +188,108 @@ the recorded result, the complete source was verified again:
 This closes only the container gate. It does not verify an enterprise issuer, real JWKS
 rotation, authenticated host-portal SSO, production infrastructure or bank readiness.
 No application publication, production migration or Phase 1/business implementation occurred.
+
+### Persistence across container restart and recreation (2026-11-28)
+
+- [Passing external GitHub Actions run](https://github.com/gauravja1984/PMH/actions/runs/46117878098),
+  tested revision `e328910146bc656330e7b90e66a35ca12c991cfa`,
+  **06:42:53–06:44:55 UTC** on the disposable Ubuntu runner
+  (Compose v5.1.3). Both `verify` and `compose-smoke` concluded **success**.
+  The tested revision uses the same application/container sources as this workspace;
+  this ledger entry is documentation-only and follows the tested revision.
+- The existing fresh-start/schema/rollback checks passed before committing exactly
+  one synthetic record in each of `audit_event`, `outbox_event` and
+  `consumer_receipt`, with the receipt referencing the synthetic outbox event.
+  Fixtures are CI-only SQL, not application seeds or Flyway migrations.
+
+| Persistence check | Actual external evidence |
+|---|---|
+| Existing-container restart | Stopped application services, restarted PostgreSQL, waited for database health, then started API/web and waited for readiness. At **06:44:30 UTC**, all three service IDs were unchanged and their start timestamps had changed. |
+| Container recreation | Stopped web/API/database and force-recreated them in database-first order without deleting storage. At **06:44:51 UTC**, all three service IDs differed from baseline. |
+| Committed records | Baseline, restart and recreation JSON snapshots matched exactly across all columns of all three infrastructure tables, including UUIDs, payloads, timestamps and receipt linkage; each table retained exactly one row. |
+| Flyway history | Full ordered history snapshots matched, including checksums, installation timestamps and success flags. Explicit `validate` passed and repeat `migrate` reported no migration necessary after each lifecycle change; platform migration count remained 1. |
+| Volume retention | Database mount name and volume creation timestamp matched baseline after both changes; volume project ownership was asserted. Storage was removed only in final cleanup. |
+| Application recovery | Readiness `UP`, database `UP`, `PHASE_0`, migrations `1`, `UNCONFIGURED_FAIL_CLOSED` and business modules `false` passed at initial startup and after both lifecycle changes. |
+| Cleanup | At **06:44:52 UTC**, cleanup verified no containers, volumes or networks remained with this run's project label. Diagnostics were captured before deletion; artifact upload succeeded. |
+
+Evidence:
+- [Compose persistence evidence](https://github.com/gauravja1984/PMH/actions/runs/46117878098/artifacts/15252117945)
+  (`compose-evidence-46117878098-1`, 14-day retention;
+  ZIP SHA-256 `69fecaecdf520f0c79ff279ecb445d2c917fd8d0fc250b7b916eca5d27b0cd47`).
+  Includes `verification.log`, `baseline-data.json`, `restart-data.json`,
+  `recreate-data.json`, per-stage container IDs/start timestamps and volume
+  identities, readiness/status responses, pre-cleanup diagnostics and `cleanup.log`.
+- [External Compose job log](https://github.com/gauravja1984/PMH/actions/runs/46117878098/job/140895647895).
+- [Backend test reports](https://github.com/gauravja1984/PMH/actions/runs/46117878098/artifacts/15251838409);
+  the unchanged foundation verification job also passed contract drift, Angular
+  typecheck/tests/build and Maven verification.
+- Local checks: `bash -n infra/verify-compose.sh`, `git diff --check`, and rejection
+  of missing disposable project/password settings passed.
+
+Safety: the suite requires a unique `pmh-ci-*` project and refuses existing
+containers, volumes or networks before arming cleanup. It uses only the checked-in
+Compose file and its isolated PostgreSQL service; no production or development
+database is accessed. An exit/signal handler captures diagnostics and removes owned
+resources even on assertion failure; the workflow retains an always-run,
+ownership-marker-guarded cleanup retry and evidence upload.
+
+This verifies orderly restart/recreation persistence, not backup/restore, abrupt
+crash durability, high availability or production readiness. Phase 0 remains in
+effect; no business modules or production changes were introduced.
+
+### Separate-volume backup and restore rehearsal (2026-11-28)
+
+The separate backup/restore check is now **externally verified**. The preceding
+restart/recreation checks still prove only same-volume persistence; this rehearsal
+recovers the saved infrastructure data from an archive into different storage.
+
+- [Passing external GitHub Actions run](https://github.com/gauravja1984/PMH/actions/runs/46118574890),
+  tested revision `baa2e1237ec82d29e1953fe4f9beb618990b92c7`,
+  **06:52:01–06:54:20 UTC** on the disposable Ubuntu runner.
+  Both `verify` and `compose-smoke` concluded **success**. All runtime,
+  migration, fixture, script and workflow sources used by this rehearsal match
+  this workspace. This evidence entry and agent guidance follow the tested revision
+  and are not claimed to have been in the tested images.
+- The earlier rehearsal also passed in
+  [run 46118431813](https://github.com/gauravja1984/PMH/actions/runs/46118431813).
+  The final run above additionally checks that Docker query errors cannot
+  authorize cleanup or be mistaken for an empty resource list.
+
+| Recovery check | Actual external evidence |
+|---|---|
+| Saved records | Committed one synthetic row in each of `audit_event`, `outbox_event` and `consumer_receipt`; all baseline/restart/recreation assertions passed before backup. No business data was used. |
+| Backup | Quiesced API/web, captured the complete database with PostgreSQL `pg_dump --format=custom --no-owner --no-acl`, retained the archive and its table of contents, and verified its SHA-256 before restore. |
+| Source independence | Stopped the source PostgreSQL container before starting the restore target; the restore reads only the retained archive, not the source database or source volume. |
+| Different owned storage | Source `pmh-ci-46118574890-1_pmh_pgdata`, created **06:52:50 UTC**; target `pmh-ci-46118574890-1-restore_pmh_pgdata`, created **06:54:06 UTC**. Names differ and target project ownership was asserted. Target had **0** non-system tables before restore; no migrations or seeds ran there before recovery. |
+| Restore | `pg_restore --exit-on-error --single-transaction --no-owner --no-acl` completed successfully against the target's isolated PostgreSQL service. |
+| Complete comparison | Source, restored and post-Flyway JSON snapshots matched exactly across every column of all three infrastructure tables and the entire ordered Flyway history, including schema-creation history, V1, checksums, timestamps and success flags. |
+| Migration compatibility | Target `validate` passed and repeat `migrate` left every record and history row unchanged. The restored snapshot was captured both before and after these commands. |
+| Safety regression checks | All **9** local and external fake-Docker tests passed: invalid configuration, existing source/target resources, unlabelled name collisions, absent/mismatched ownership markers, unowned volume/network refusal, Docker query failure, partial cleanup failure and EXIT cleanup of both projects after build failure. These tests never contact Docker or a database. |
+| Cleanup and diagnostics | Both owned projects' containers, networks and database volumes were removed and absence checked. Both ownership markers were removed. Source/target diagnostics, separate cleanup logs, dump, checksum, snapshots, safety-test output and verification log were uploaded successfully. |
+| Unchanged foundation | The external foundation job also passed contract generation/drift, Angular typecheck/tests/build and Maven verification. No runtime application changes were required. |
+
+Evidence:
+- [Backup/restore evidence archive](https://github.com/gauravja1984/PMH/actions/runs/46118574890/artifacts/15252951393)
+  (`compose-evidence-46118574890-1`, retained 14 days;
+  ZIP SHA-256 `14350c483cb3ad2629021e3cbbaaf968e74dc02ab8921475124feb7421512fb7`).
+  The retained synthetic PostgreSQL archive is `infrastructure.dump`, SHA-256
+  `7e865a4be8cd4bf926fd96f1639c3480243fd41bb85ceb6ba044fe81762ce1c1`.
+  Downloaded evidence was independently checked for archive checksum, exact JSON
+  equality, both successful cleanup logs and absence of ownership markers.
+- [External Compose job log](https://github.com/gauravja1984/PMH/actions/runs/46118574890/job/140897789390).
+- [Backend test reports](https://github.com/gauravja1984/PMH/actions/runs/46118574890/artifacts/15252792290).
+- Local `bash -n infra/verify-compose.sh infra/cleanup-compose.sh`,
+  `python3 infra/test-compose-safety.py` and `git diff --check` passed.
+
+Safety: both unique `pmh-ci-*` projects are checked for existing labelled resources
+and exact-name volume/network collisions before cleanup is armed. An EXIT/signal
+handler attempts both owned cleanups even if one fails; the workflow always retries
+remaining marker-authorized cleanups and retains evidence. The shared cleanup helper
+refuses unowned volumes/networks and fails closed when resource ownership cannot be
+queried. All database commands execute inside the explicitly selected disposable
+Compose service; no production or development database was accessed.
+
+This is a synthetic, logical PostgreSQL backup/restore rehearsal, not production
+backup operations, point-in-time recovery, crash-durability, HA, recovery-time
+certification or bank readiness. The production restore and identity gates remain
+open. No application publication or business modules were introduced.

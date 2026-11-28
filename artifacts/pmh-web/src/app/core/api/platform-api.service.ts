@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 import { API_BASE_URL } from './api-base';
@@ -6,6 +6,7 @@ import {
   getGetDocumentationUrl,
   getGetPlatformStatusUrl,
   getGetUserContextUrl,
+  getValidateDiagnosticsUrl,
   type PlatformStatus,
   type Problem,
   type UserContext,
@@ -20,6 +21,7 @@ export type ContextProbe =
 @Injectable({ providedIn: 'root' })
 export class PlatformApiService {
   private readonly http = inject(HttpClient);
+  private readonly anonymousHttp = new HttpClient(inject(HttpBackend));
   private readonly base = inject(API_BASE_URL);
 
   status(): Observable<PlatformStatus> {
@@ -35,8 +37,8 @@ export class PlatformApiService {
    * 401 is the expected refusal under the current contract; 403 is still a refusal but unexpected.
    * A single refused request is evidence for that request only, not full authentication verification.
    */
-  probeContext(): Observable<ContextProbe> {
-    return this.http.get<UserContext>(this.base + getGetUserContextUrl()).pipe(
+  probeContext(anonymous = false): Observable<ContextProbe> {
+    return (anonymous ? this.anonymousHttp : this.http).get<UserContext>(this.base + getGetUserContextUrl()).pipe(
       map((context): ContextProbe => ({ kind: 'authenticated', context })),
       catchError((err: HttpErrorResponse) => {
         if (err.status === 401 || err.status === 403) {
@@ -45,6 +47,16 @@ export class PlatformApiService {
         }
         return of<ContextProbe>({ kind: 'error', status: err.status, message: describeHttpError(err) });
       }),
+    );
+  }
+
+  /** Validates an echo-only, non-persistent request behind the real administrator boundary. */
+  probeAdmin(): Observable<{ status: number; outcome: 'allowed' | 'denied' | 'error' }> {
+    return this.http.post(this.base + getValidateDiagnosticsUrl(), { label: 'SSO access check' }, { observe: 'response' }).pipe(
+      map((r) => ({ status: r.status, outcome: 'allowed' as const })),
+      catchError((err: HttpErrorResponse) => of({
+        status: err.status, outcome: err.status === 401 || err.status === 403 ? 'denied' as const : 'error' as const,
+      })),
     );
   }
 }

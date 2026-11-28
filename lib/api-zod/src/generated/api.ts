@@ -9,6 +9,22 @@ import * as zod from 'zod';
 
 
 /**
+ * No secrets or tokens. READY means syntactically configured, not verified against a real tenant.
+ * @summary Read public Microsoft Entra sign-in configuration
+ */
+export const GetAuthConfigurationResponse = zod.object({
+  "provider": zod.enum(['MICROSOFT_ENTRA']),
+  "state": zod.enum(['UNCONFIGURED', 'INVALID', 'READY']),
+  "enabled": zod.boolean(),
+  "tenantId": zod.string(),
+  "clientId": zod.string(),
+  "authority": zod.string(),
+  "scope": zod.string(),
+  "errors": zod.array(zod.string())
+})
+
+
+/**
  * @summary Read live foundation health
  */
 export const GetPlatformStatusResponse = zod.object({

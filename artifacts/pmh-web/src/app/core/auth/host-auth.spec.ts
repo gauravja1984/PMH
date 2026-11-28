@@ -27,4 +27,24 @@ describe('host auth adapter', () => {
     expect(http.expectOne('https://elsewhere.example/x').request.headers.has('Authorization')).toBe(false);
     http.verify();
   });
+
+  it('never attaches tokens to public status, configuration or docs', () => {
+    const token = vi.fn(() => of('synthetic-token'));
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: HOST_AUTH_CONTEXT, useValue: { kind: 'test-host', getAccessToken: token } },
+        provideHttpClient(withInterceptors([hostAuthInterceptor])), provideHttpClientTesting(),
+      ],
+    });
+    const client = TestBed.inject(HttpClient);
+    const http = TestBed.inject(HttpTestingController);
+    for (const path of ['/api/v1/platform/status', '/api/v1/platform/auth-configuration', '/api/v1/platform/documentation/README']) {
+      client.get(path).subscribe();
+      const request = http.expectOne(path);
+      expect(request.request.headers.has('Authorization')).toBe(false);
+      request.flush({});
+    }
+    expect(token).not.toHaveBeenCalled();
+    http.verify();
+  });
 });

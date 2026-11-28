@@ -60,10 +60,26 @@ class PlatformIntegrationTest {
         registry.add("logging.level.root", () -> "ERROR");
         registry.add("spring.main.banner-mode", () -> "off");
         registry.add("pmh.security.issuer", () -> "");
+        registry.add("pmh.security.entra.tenant-id", () -> "");
+        registry.add("pmh.security.entra.client-id", () -> "");
+        registry.add("pmh.security.entra.api-client-id", () -> "");
+        registry.add("pmh.security.entra.scope", () -> "");
     }
 
     @BeforeEach void rejectUnverifiedBearer() {
         when(decoder.decode(anyString())).thenThrow(new BadJwtException("Rejected test token"));
+    }
+    @Test void publicAuthConfigurationContainsNoTokensOrSecretsAndIsNotCached() throws Exception {
+        mvc.perform(get("/v1/platform/auth-configuration"))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.provider").value("MICROSOFT_ENTRA"))
+                .andExpect(jsonPath("$.state").value("UNCONFIGURED"))
+                .andExpect(jsonPath("$.enabled").value(false))
+                .andExpect(jsonPath("$.clientId").value(""))
+                .andExpect(jsonPath("$.authority").value(""))
+                .andExpect(jsonPath("$.errors").isArray())
+                .andExpect(jsonPath("$.accessToken").doesNotExist())
+                .andExpect(jsonPath("$.clientSecret").doesNotExist());
     }
     @AfterAll void cleanupOnlyOwnedTestSchema() throws Exception {
         if (!SCHEMA.matches("pmh_test_[a-f0-9]{32}")) throw new IllegalStateException("Invalid test schema");

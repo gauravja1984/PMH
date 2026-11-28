@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AuthConfiguration,
   BadRequestResponse,
   DiagnosticInput,
   ForbiddenResponse,
@@ -62,6 +63,108 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAuthConfigurationUrl = () => {
+
+
+
+
+  return `/api/v1/platform/auth-configuration`
+}
+
+/**
+ * No secrets or tokens. READY means syntactically configured, not verified against a real tenant.
+ * @summary Read public Microsoft Entra sign-in configuration
+ */
+export const getAuthConfiguration = async ( options?: Parameters<typeof customFetch>[1]): Promise<AuthConfiguration> => {
+
+  return customFetch<AuthConfiguration>(getGetAuthConfigurationUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAuthConfigurationQueryKey = () => {
+    return [
+    `/api/v1/platform/auth-configuration`
+    ] as const;
+    }
+
+
+export const getGetAuthConfigurationQueryOptions = <TData = Awaited<ReturnType<typeof getAuthConfiguration>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthConfiguration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAuthConfigurationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuthConfiguration>>> = ({ signal }) => getAuthConfiguration({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAuthConfiguration>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAuthConfigurationQueryResult = NonNullable<Awaited<ReturnType<typeof getAuthConfiguration>>>
+export type GetAuthConfigurationQueryError = ErrorType<unknown>
+
+
+export function useGetAuthConfiguration<TData = Awaited<ReturnType<typeof getAuthConfiguration>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthConfiguration>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAuthConfiguration>>,
+          TError,
+          Awaited<ReturnType<typeof getAuthConfiguration>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAuthConfiguration<TData = Awaited<ReturnType<typeof getAuthConfiguration>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthConfiguration>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAuthConfiguration>>,
+          TError,
+          Awaited<ReturnType<typeof getAuthConfiguration>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAuthConfiguration<TData = Awaited<ReturnType<typeof getAuthConfiguration>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthConfiguration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read public Microsoft Entra sign-in configuration
+ */
+
+export function useGetAuthConfiguration<TData = Awaited<ReturnType<typeof getAuthConfiguration>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthConfiguration>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAuthConfigurationQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetPlatformStatusUrl = () => {
 
