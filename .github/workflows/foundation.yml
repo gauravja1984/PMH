@@ -55,20 +55,21 @@ jobs:
       COMPOSE_PROJECT_NAME: pmh-ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build images and verify disposable Compose stack
+      - name: Build images and verify disposable Compose startup and persistence
         run: |
           mkdir -p generated-artifacts/compose
           set -o pipefail
           bash infra/verify-compose.sh 2>&1 | tee generated-artifacts/compose/verification.log
-      - name: Collect container diagnostics
-        if: always()
-        run: |
-          mkdir -p generated-artifacts/compose
-          docker compose ps --all > generated-artifacts/compose/services.txt
-          docker compose logs --no-color > generated-artifacts/compose/containers.log
       - if: always()
-        name: Remove only this run's disposable containers and volumes
-        run: docker compose down --volumes --remove-orphans
+        name: Retry owned cleanup if the verification script was interrupted
+        run: |
+          set -o pipefail
+          marker=generated-artifacts/compose/owned-project
+          if [ -f "$marker" ] && [ "$(cat "$marker")" = "$COMPOSE_PROJECT_NAME" ]; then
+            docker compose -f compose.yaml -p "$COMPOSE_PROJECT_NAME" ps --all > generated-artifacts/compose/interrupted-services.txt 2>&1 || true
+            docker compose -f compose.yaml -p "$COMPOSE_PROJECT_NAME" logs --no-color > generated-artifacts/compose/interrupted-containers.log 2>&1 || true
+            docker compose -f compose.yaml -p "$COMPOSE_PROJECT_NAME" down --volumes --remove-orphans 2>&1 | tee -a generated-artifacts/compose/cleanup.log
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
