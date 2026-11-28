@@ -32,6 +32,27 @@ Deleting that volume destroys all local development data; never do that for valu
 The CI cleanup removes volumes only on its disposable synthetic runner.
 Docker execution is NOT verified inside this environment.
 
+### Disposable external verification
+
+`.github/workflows/foundation.yml` runs `bash infra/verify-compose.sh` on an
+Ubuntu GitHub Actions runner. It builds both images, explicitly applies and validates
+Flyway, repeats migration to check idempotence, then checks readiness, status, Angular
+deep links, fail-closed authentication, schema contents, synthetic audit rollback,
+nonroot application users and unpublished database/API ports.
+
+For an equivalent external run, set a **new** project name beginning `pmh-ci-` and
+a disposable `PMH_DB_PASSWORD`, then execute the script from the repository root.
+The script refuses to reuse an existing project's containers or volumes.
+Its evidence is written to ignored `generated-artifacts/compose/`.
+After saving diagnostics, remove only that disposable project with
+`docker compose down --volumes --remove-orphans` in the same shell/project context.
+That command destroys the selected project's database; never use it for valuable data.
+
+The workflow retains verification output, HTTP payloads/headers, service state and
+container logs as a run-specific artifact for 14 days, including on failure. It always
+removes its disposable stack. The durable run URL, tested revision and actual outcome
+belong in `docs/DEVELOPMENT_STATUS.md`; a checked-in workflow alone is not passing evidence.
+
 ## Production variants
 
 - **Replit-managed PostgreSQL:** Publish owns applying development schema differences.
