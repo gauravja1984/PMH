@@ -1,41 +1,41 @@
 #!/usr/bin/env bash
 # Only disposable CI projects: never migrate or delete an existing development DB.
 set -euo pipefail
-case "${COMPOSE_PROJECT_NAME:-}" in
-  pmh-ci-*) ;;
-  *) echo "Set a unique COMPOSE_PROJECT_NAME beginning pmh-ci- for a disposable run." >&2; exit 1 ;;
-esac
+if ! [[ "${COMPOSE_PROJECT_NAME:-}" =~ ^pmh-ci-[a-z0-9][a-z0-9-]*$ ]]; then
+  echo "Set a unique lowercase COMPOSE_PROJECT_NAME beginning pmh-ci- for a disposable run." >&2
+  exit 1
+fi
 : "${PMH_DB_PASSWORD:?Provide a disposable test password}"
 evidence=generated-artifacts/compose
 mkdir -p "$evidence"
 # Always use the checked-in stack, never an ambient Compose override.
 compose() { docker compose -f compose.yaml -p "$COMPOSE_PROJECT_NAME" "$@"; }
+restore_project=$COMPOSE_PROJECT_NAME-restore
+restore_compose() { docker compose -f compose.yaml -p "$restore_project" "$@"; }
 date -u +'%Y-%m-%dT%H:%M:%SZ'
 git rev-parse HEAD
 docker version
 docker compose version
 compose config --quiet
 # Refuse reuse of an existing project's data, including stopped containers/volumes.
-test -z "$(docker ps -aq --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME")"
-test -z "$(docker volume ls -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME")"
-test -z "$(docker network ls -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME")"
+for project in "$COMPOSE_PROJECT_NAME" "$restore_project"; do
+  test -z "$(docker ps -aq --filter "label=com.docker.compose.project=$project")"
+  test -z "$(docker volume ls -q --filter "label=com.docker.compose.project=$project")"
+  test -z "$(docker network ls -q --filter "label=com.docker.compose.project=$project")"
+  # Also reject name collisions with resources that have no Compose labels.
+  if docker volume inspect "${project}_pmh_pgdata" >/dev/null 2>&1 ||
+    docker network inspect "${project}_default" >/dev/null 2>&1; then
+    echo "Refusing existing named storage/network for $project" >&2
+    exit 1
+  fi
+done
 # Arm cleanup only after proving ownership; refusal must never delete existing data.
 printf '%s\n' "$COMPOSE_PROJECT_NAME" > "$evidence/owned-project"
+printf '%s\n' "$restore_project" > "$evidence/owned-restore-project"
 cleanup() {
   result=$?
   trap - EXIT
-  compose ps --all > "$evidence/services.txt" 2>&1 || true
-  compose logs --no-color > "$evidence/containers.log" 2>&1 || true
-  if compose down --volumes --remove-orphans > "$evidence/cleanup.log" 2>&1 &&
-    test -z "$(docker ps -aq --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME")" &&
-    test -z "$(docker volume ls -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME")" &&
-    test -z "$(docker network ls -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME")"; then
-    echo "PASS: owned containers, network and volume removed" | tee -a "$evidence/cleanup.log"
-    rm "$evidence/owned-project"
-  else
-    cat "$evidence/cleanup.log" >&2
-    result=1
-  fi
+  bash infra/cleanup-compose.sh || result=1
   exit "$result"
 }
 trap cleanup EXIT
@@ -189,4 +189,52 @@ for service in db api; do
   test "$(docker inspect --format '{{json .HostConfig.PortBindings}}' "$id")" = '{}'
 done
 compose images
-echo "PASS: container foundation smoke and persistence checks completed"
+# Separate recovery rehearsal: the source volume is NOT mounted by the target.
+# Quiesce writers and retain a custom-format PostgreSQL archive outside Docker.
+compose stop web api
+compose exec -T db psql -X -qAt -U pmh -d pmh -v ON_ERROR_STOP=1 \
+  < infra/persistence-snapshot.sql > "$evidence/backup-source-data.json"
+compose exec -T db pg_dump -U pmh -d pmh --format=custom --no-owner --no-acl \
+  > "$evidence/infrastructure.dump"
+test -s "$evidence/infrastructure.dump"
+sha256sum "$evidence/infrastructure.dump" > "$evidence/backup.sha256"
+compose exec -T db pg_restore --list < "$evidence/infrastructure.dump" > "$evidence/backup-contents.txt"
+compose stop db
+
+# Start ONLY a fresh database; never migrate/seed the target before restoring.
+restore_compose up -d --wait --wait-timeout 120 db
+target_id=$(restore_compose ps -q db)
+target_volume=$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Name}}{{end}}{{end}}' "$target_id")
+test "$target_volume" = "${restore_project}_pmh_pgdata"
+test "$(docker volume inspect --format '{{index .Labels "com.docker.compose.project"}}' "$target_volume")" = "$restore_project"
+docker volume inspect --format '{{.Name}} {{.CreatedAt}}' "$target_volume" > "$evidence/restore-volume.txt"
+test "$target_volume" != "$(cut -d ' ' -f1 "$evidence/baseline-volume.txt")"
+restore_compose exec -T db psql -X -qAt -U pmh -d pmh -v ON_ERROR_STOP=1 \
+  -c "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog','information_schema');" \
+  > "$evidence/restore-empty-table-count.txt"
+test "$(cat "$evidence/restore-empty-table-count.txt")" = 0
+sha256sum --check "$evidence/backup.sha256"
+restore_compose exec -T db pg_restore -U pmh -d pmh --exit-on-error \
+  --single-transaction --no-owner --no-acl < "$evidence/infrastructure.dump" \
+  2> "$evidence/restore.log"
+restore_snapshot() {
+  restore_compose exec -T db psql -X -qAt -U pmh -d pmh -v ON_ERROR_STOP=1 \
+    < infra/persistence-snapshot.sql > "$evidence/$1-data.json"
+}
+restore_snapshot restored
+restore_compose run --rm migrate validate
+restore_compose run --rm migrate migrate
+restore_snapshot restored-after-flyway
+python3 - "$evidence" <<'PY' | tee "$evidence/backup-restore-result.txt"
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1])
+source = json.loads((p / "backup-source-data.json").read_text())
+assert source == json.loads((p / "baseline-data.json").read_text())
+assert all(len(source[t]) == 1 for t in ("audit_event", "outbox_event", "consumer_receipt"))
+assert source["flyway_schema_history"], "Missing Flyway history"
+for stage in ("restored", "restored-after-flyway"):
+    assert source == json.loads((p / f"{stage}-data.json").read_text()), f"{stage}: records/history changed"
+print("PASS: backup restored to a distinct, initially empty owned volume with source database stopped")
+print("PASS: all infrastructure rows/columns and full Flyway history match exactly; validate and repeat migrate unchanged")
+PY
+echo "PASS: container foundation smoke, persistence and separate backup/restore checks completed"

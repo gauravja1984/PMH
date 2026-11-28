@@ -55,7 +55,12 @@ jobs:
       COMPOSE_PROJECT_NAME: pmh-ci-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build images and verify disposable Compose startup and persistence
+      - name: Check disposable ownership and cleanup refusal paths
+        run: |
+          mkdir -p generated-artifacts/compose
+          set -o pipefail
+          python3 infra/test-compose-safety.py 2>&1 | tee generated-artifacts/compose/safety-tests.log
+      - name: Verify disposable startup, persistence and separate backup recovery
         run: |
           mkdir -p generated-artifacts/compose
           set -o pipefail
@@ -64,12 +69,7 @@ jobs:
         name: Retry owned cleanup if the verification script was interrupted
         run: |
           set -o pipefail
-          marker=generated-artifacts/compose/owned-project
-          if [ -f "$marker" ] && [ "$(cat "$marker")" = "$COMPOSE_PROJECT_NAME" ]; then
-            docker compose -f compose.yaml -p "$COMPOSE_PROJECT_NAME" ps --all > generated-artifacts/compose/interrupted-services.txt 2>&1 || true
-            docker compose -f compose.yaml -p "$COMPOSE_PROJECT_NAME" logs --no-color > generated-artifacts/compose/interrupted-containers.log 2>&1 || true
-            docker compose -f compose.yaml -p "$COMPOSE_PROJECT_NAME" down --volumes --remove-orphans 2>&1 | tee -a generated-artifacts/compose/cleanup.log
-          fi
+          bash infra/cleanup-compose.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
